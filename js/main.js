@@ -18,7 +18,7 @@
 
   /* ---------- the run: hero, then a deck of rides flipping in the frame ---------- */
   var run = $('#run'), stage = $('#stage'), bar = $('#bar');
-  var world = $('.world'), heroCopy = $('#heroCopy'), pins = $('#pins'), seal = $('#seal'), where = $('#where');
+  var world = $('.world'), heroCopy = $('#heroCopy'), seal = $('#seal'), where = $('#where');
   var heroVideo = $('#heroVideo');
   var fields = $$('.field'), rides = $$('.ride'), railLinks = $$('#rail a');
   var cards = rides.map(function (r) { return $('.card', r); });
@@ -42,7 +42,6 @@
     var h = heroLeave;
     world.style.transform = 'translate3d(' + (-px * 18).toFixed(2) + 'px,' + (-py * 12).toFixed(2) + 'px,0) scale(' + (1 + h * 0.08).toFixed(4) + ')';
     heroCopy.style.transform = 'translate3d(' + (px * 5).toFixed(2) + 'px,' + (py * 4 - h * 56).toFixed(2) + 'px,0)';
-    pins.style.transform = 'translate3d(' + (px * 12).toFixed(2) + 'px,' + (py * 9 - h * 30).toFixed(2) + 'px,0)';
     seal.style.transform = 'translate3d(' + (px * 8).toFixed(2) + 'px,' + (py * 6 - h * 24).toFixed(2) + 'px,0)';
   }
 
@@ -80,12 +79,10 @@
     heroLeave = smooth(0.04, 0.42, q);
     heroCopy.style.opacity = (1 - heroLeave).toFixed(3);
     heroCopy.style.visibility = heroLeave > 0.98 ? 'hidden' : 'visible';
-    var pinFade = 1 - smooth(0.02, 0.3, q);
-    pins.style.opacity = pinFade.toFixed(3);
-    pins.style.visibility = pinFade < 0.02 ? 'hidden' : 'visible';
-    seal.style.opacity = pinFade.toFixed(3);
-    seal.style.visibility = pinFade < 0.02 ? 'hidden' : 'visible';
-    where.style.opacity = pinFade.toFixed(3);
+    var sealFade = 1 - smooth(0.02, 0.3, q);
+    seal.style.opacity = sealFade.toFixed(3);
+    seal.style.visibility = sealFade < 0.02 ? 'hidden' : 'visible';
+    where.style.opacity = sealFade.toFixed(3);
     applyHero();
 
     // the deck: f cards have flipped away so far
@@ -134,7 +131,7 @@
     window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
   }
 
-  // every link to a ride (pins, rail, nav, hero button, skip link) scrolls to its place in the run
+  // every link to a ride (rail, nav, hero button, skip link) scrolls to its place in the run
   $$('a[href^="#ride-"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var r = $(a.getAttribute('href'));
@@ -147,7 +144,7 @@
     a.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
   });
 
-  // pointer parallax on the hero: the bay drifts one way, pins and seal the other
+  // pointer parallax on the hero: the bay drifts one way, the words and the seal the other
   if (finePointer && !reduce) {
     stage.addEventListener('pointermove', function (e) {
       tx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -383,18 +380,10 @@
   var bandWord = $('.band-word'), phoneFit = $('#phoneFit');
   function fitBand() {
     if (!bandWord) return;
-    var band = bandWord.parentNode, chars = $$('.ch', bandWord);
+    var chars = $$('.ch', bandWord);
     bandWord.style.fontSize = '100px';
-    var w = chars.reduce(function (s, c) { return s + c.offsetWidth; }, 0);
-    var avail = bandWord.clientWidth;
-    var byWidth = 100 * avail / w;
-    var note = $('.band-note', band);
-    // the word's glyphs rise about 0.78em above its baseline; keep them 28px clear of the note
-    var room = band.clientHeight - (note.offsetTop + note.offsetHeight) - 28 - parseFloat(window.getComputedStyle(bandWord).bottom);
-    var byHeight = room / 0.78;
-    var size = Math.min(byWidth, byHeight);
-    bandWord.style.fontSize = Math.max(size, window.innerWidth * 0.18) + 'px';
-    bandWord.style.justifyContent = size < byWidth - 1 ? 'flex-start' : 'space-between';
+    var w = chars.reduce(function (t, c) { return t + c.offsetWidth; }, 0);
+    bandWord.style.fontSize = (100 * bandWord.clientWidth / w * 0.995) + 'px';
   }
   function fitPhone() {
     if (!phoneFit) return;
@@ -444,8 +433,25 @@
   });
 
   /* ---------- start ---------- */
+  var phoneQuery = window.matchMedia('(max-width: 760px)');
+  function sizeDeckForPhone() {
+    if (!phoneQuery.matches) { stage.style.removeProperty('--card-hm'); stage.classList.remove('tight'); return; }
+    var texts = rides.map(function (r) { return $('.ride-text', r); });
+    var top = cards[0].offsetTop;              // where the card starts, under the bar
+    var cap = Math.min(vh * 0.44, 400);
+    function room() {
+      var tallest = Math.max.apply(null, texts.map(function (t) { return t.offsetHeight; }));
+      return vh - top - 22 - tallest - 18;     // 22px under the card, 18px above the bottom edge
+    }
+    stage.classList.remove('tight');
+    var r = room();
+    if (r < 170) { stage.classList.add('tight'); r = room(); }
+    stage.style.setProperty('--card-hm', clamp(r, 110, cap).toFixed(0) + 'px');
+  }
+
   function layout() {
     measure();
+    sizeDeckForPhone();
     fitBand();
     fitPhone();
     sizeStub();
