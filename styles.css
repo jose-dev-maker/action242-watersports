@@ -109,7 +109,12 @@ input, button, select { font: inherit; color: inherit; }
 .bar-logo { justify-self: start; display: block; height: 60px; }
 .bar-logo img { height: 60px; width: auto; }
 .logo-color { display: none; }
-.bar-links { display: flex; gap: clamp(18px, 2.4vw, 34px); font-size: var(--step-small); }
+.bar-links {
+  display: flex; gap: clamp(18px, 2.4vw, 34px); font-size: var(--step-small);
+  padding: 11px clamp(20px, 2vw, 28px); border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.78); background: rgba(9, 18, 42, 0.38);
+  transition: border-color 300ms ease, background-color 300ms ease;
+}
 .bar-links a { text-decoration: none; text-decoration-color: transparent; transition: text-decoration-color 200ms ease; }
 .bar-book { justify-self: end; }
 @media (hover: hover) and (pointer: fine) {
@@ -117,10 +122,12 @@ input, button, select { font: inherit; color: inherit; }
 }
 /* without script the bar stays with the hero */
 .no-js .bar { position: absolute; }
-.bar.solid { background: var(--ink); color: var(--ground); height: 68px; padding-top: 0; }
+.bar.solid { background: var(--ink-deep); color: var(--ground); height: 68px; padding-top: 0; }
+.bar.solid .bar-links { border-color: rgba(244, 244, 241, 0.5); background: var(--ink); }
 .bar.solid .bar-logo, .bar.solid .bar-logo img { height: 50px; }
 section[id] { scroll-margin-top: 68px; }
 .bar.on-field { color: var(--ink); }
+.bar.on-field .bar-links { border-color: rgba(20, 36, 73, 0.6); background: rgba(255, 255, 255, 0.34); }
 .bar.on-field .logo-white { display: none; }
 .bar.on-field .logo-color { display: block; }
 
